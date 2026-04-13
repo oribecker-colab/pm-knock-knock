@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PM Knock Knock Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #F3F2EF;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      color: #0077B5;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: #666;
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 520px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .synergy-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: #e8f3fb;
+      color: #0077B5;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.3px;
+    }
+
+    .joke-area {
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .knock-label {
+      font-size: 1.05rem;
+      color: #444;
+      font-style: italic;
+    }
+
+    .joke-setup {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0077B5;
+      line-height: 1.2;
+    }
+
+    .joke-question {
+      font-size: 1rem;
+      color: #555;
+      font-style: italic;
+    }
+
+    .joke-punchline {
+      font-size: 1.1rem;
+      color: #222;
+      font-weight: 500;
+      line-height: 1.5;
+      animation: punchPop 0.35s ease;
+    }
+
+    @keyframes punchPop {
+      0%   { transform: scale(0.92); opacity: 0; }
+      60%  { transform: scale(1.04); }
+      100% { transform: scale(1);    opacity: 1; }
+    }
+
+    .idle-prompt {
+      font-size: 1.3rem;
+      color: #bbb;
+      font-weight: 600;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 13px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: #0077B5;
+      color: #fff;
+    }
+    .btn-primary:hover { background: #005f91; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: #FF6B35;
+      color: #fff;
+    }
+    .btn-secondary:hover { background: #e05a27; transform: translateY(-1px); }
+
+    .btn-ghost {
+      background: transparent;
+      color: #0077B5;
+      border: 2px solid #0077B5;
+    }
+    .btn-ghost:hover { background: #e8f3fb; }
+
+    footer {
+      margin-top: 24px;
+      font-size: 0.75rem;
+      color: #aaa;
+      text-align: center;
+    }
+
+    .share-toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #222;
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      transition: transform 0.3s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .share-toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>PM Knock Knock Generator</h1>
+  <p>Enterprise-grade humor. Delivered asynchronously.</p>
+</header>
+
+<div class="card">
+  <div class="synergy-badge" id="synergyBadge">Synergy: 0%</div>
+
+  <div class="joke-area" id="jokeArea">
+    <!-- populated by JS -->
+  </div>
+
+  <div class="btn-row" id="btnRow">
+    <!-- populated by JS -->
+  </div>
+</div>
+
+<footer>Currently in: Sprint ∞ &nbsp;·&nbsp; All blockers have been noted and deprioritized</footer>
+
+<div class="share-toast" id="shareToast">Link copied! Alignment achieved.</div>
+
+<script>
+  const JOKES = [
+    { setup: "Roadmap", punchline: "Roadmap to nowhere — but don't worry, we'll pivot next quarter." },
+    { setup: "MVP", punchline: "Minimum Viable Punchline. We'll add the funny part in v2." },
+    { setup: "Stakeholder", punchline: "The stakeholder you asked for is unavailable. Please try again after the next planning cycle." },
+    { setup: "Sprint", punchline: "Sprint as fast as you can — the deadline was yesterday." },
+    { setup: "Synergy", punchline: "Synergy-ously? You still don't know what that word means." },
+    { setup: "Pivot", punchline: "Pivot away from asking me why we pivoted." },
+    { setup: "Bandwidth", punchline: "Bandwidth — I don't have any. Check back next quarter." },
+    { setup: "Alignment", punchline: "Alignment is off. Let's schedule a meeting to discuss the meeting." },
+    { setup: "OKR", punchline: "OKR-ay, but what's the key result for this joke?" },
+    { setup: "Agile", punchline: "Agile enough to move this meeting thirty minutes before it starts." },
+    { setup: "Backlog", punchline: "Backlog — it's three years deep. Your feature is in there somewhere." },
+    { setup: "KPI", punchline: "KPI don't know if we're hitting targets, but the dashboard looks great." },
+    { setup: "Deliverable", punchline: "Deliverable later than promised but within the acceptable zone of ambiguity." },
+    { setup: "Scrum", punchline: "Scrum of the earth attended standup again and it ran 45 minutes." },
+    { setup: "Velocity", punchline: "Velocity dropped this sprint. We need to have a conversation." },
+    { setup: "North Star", punchline: "North Star metric is unclear, but we're all rowing in the same direction." },
+    { setup: "Discovery", punchline: "Discovery revealed users don't want this feature. We're building it anyway." },
+    { setup: "Launch", punchline: "Launch is delayed. We're doing a soft launch, then a hard launch, then a relaunch." },
+    { setup: "Persona", punchline: "Persona non grata since I raised concerns in the all-hands." },
+    { setup: "Feedback", punchline: "Feedback loop — we asked users, they told us, we nodded, then did what we planned anyway." },
+    { setup: "Technical Debt", punchline: "Technical Debt collector. This is the third notice." },
+    { setup: "Go-to-Market", punchline: "Go-to-market strategy is: 'we'll figure it out at launch.'" },
+    { setup: "Async", punchline: "Async you later — this could have been an email." },
+    { setup: "Low-Hanging Fruit", punchline: "Low-Hanging Fruit picker. Someone already picked it last quarter but we forgot." },
+    { setup: "Parking Lot", punchline: "Parking Lot — your idea has been parked for 18 months. It's towed by now." },
+    { setup: "Deep Dive", punchline: "Deep Dive into this doc and tell me if the strategy makes sense. It doesn't." },
+    { setup: "Circle Back", punchline: "Circle back on that. And again next week. And the week after." },
+    { setup: "Boil the Ocean", punchline: "Boil the Ocean? No no, let's scope it down. Just boil a cup." },
+    { setup: "RACI", punchline: "RACI matrix says you're Responsible, Accountable, Consulted, AND Informed. Good luck." },
+    { setup: "Definition of Done", punchline: "Definition of Done — still being defined. ETA: next sprint." },
+  ];
+
+  // random button labels for the "Who's there?" prompt
+  const WHO_LABELS = [
+    "Who's there?",
+    "Circle back on that",
+    "Let's take this offline",
+    "Per my last email...",
+    "Can you elaborate?",
+    "Noted. Who's there?",
+  ];
+
+  let state = 'idle'; // idle | setup | revealed
+  let jokeIdx = -1;
+
+  function randomSynergyScore() {
+    return Math.floor(Math.random() * 101);
+  }
+
+  function getSetupQuestion(setup) {
+    return setup + ' who?';
+  }
+
+  function getShareUrl(idx) {
+    return window.location.origin + window.location.pathname + '#joke=' + idx;
+  }
+
+  function parseHashJoke() {
+    const hash = window.location.hash.slice(1);
+    const params = new URLSearchParams(hash);
+    const val = params.get('joke');
+    if (val !== null) {
+      const idx = parseInt(val, 10);
+      if (!isNaN(idx) && idx >= 0 && idx < JOKES.length) return idx;
+    }
+    return -1;
+  }
+
+  function pickRandom(exclude) {
+    let idx;
+    do { idx = Math.floor(Math.random() * JOKES.length); } while (idx === exclude && JOKES.length > 1);
+    return idx;
+  }
+
+  function updateHash(idx) {
+    history.replaceState(null, '', '#joke=' + idx);
+  }
+
+  function render() {
+    const jokeArea = document.getElementById('jokeArea');
+    const btnRow = document.getElementById('btnRow');
+    const joke = JOKES[jokeIdx] || null;
+
+    document.getElementById('synergyBadge').textContent = 'Synergy: ' + randomSynergyScore() + '%';
+
+    if (state === 'idle') {
+      document.title = 'PM Knock Knock Generator';
+      jokeArea.innerHTML = `<div class="idle-prompt">Knock knock...</div>`;
+      btnRow.innerHTML = `<button class="btn-primary" onclick="onWhosThere()">${WHO_LABELS[Math.floor(Math.random()*WHO_LABELS.length)]}</button>`;
+
+    } else if (state === 'setup') {
+      document.title = joke.setup + '...';
+      jokeArea.innerHTML = `
+        <div class="knock-label">Knock knock...</div>
+        <div class="joke-setup">${joke.setup}.</div>
+        <div class="joke-question">${getSetupQuestion(joke.setup)}</div>
+      `;
+      btnRow.innerHTML = `<button class="btn-primary" onclick="onReveal()">${getSetupQuestion(joke.setup)}</button>`;
+
+    } else if (state === 'revealed') {
+      document.title = joke.setup + ' who? 😅';
+      jokeArea.innerHTML = `
+        <div class="knock-label">Knock knock... <em>${joke.setup}.</em> ${getSetupQuestion(joke.setup)}</div>
+        <div class="joke-punchline">${joke.punchline}</div>
+      `;
+      btnRow.innerHTML = `
+        <button class="btn-secondary" onclick="onShare()">Share this joke 🔗</button>
+        <button class="btn-ghost" onclick="onNext()">Generate another one</button>
+      `;
+    }
+  }
+
+  function onWhosThere() {
+    if (jokeIdx < 0) jokeIdx = pickRandom(-1);
+    state = 'setup';
+    render();
+  }
+
+  function onReveal() {
+    state = 'revealed';
+    updateHash(jokeIdx);
+    render();
+  }
+
+  function onNext() {
+    jokeIdx = pickRandom(jokeIdx);
+    state = 'idle';
+    history.replaceState(null, '', window.location.pathname);
+    render();
+  }
+
+  function onShare() {
+    const url = getShareUrl(jokeIdx);
+    const toast = document.getElementById('shareToast');
+
+    const doShow = () => {
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(doShow).catch(() => fallbackCopy(url, doShow));
+    } else {
+      fallbackCopy(url, doShow);
+    }
+  }
+
+  function fallbackCopy(text, cb) {
+    const el = document.createElement('textarea');
+    el.value = text;
+    el.style.position = 'fixed';
+    el.style.opacity = '0';
+    document.body.appendChild(el);
+    el.select();
+    try { document.execCommand('copy'); } catch(e) {}
+    document.body.removeChild(el);
+    cb();
+  }
+
+  // Init
+  const sharedIdx = parseHashJoke();
+  if (sharedIdx >= 0) {
+    jokeIdx = sharedIdx;
+    state = 'revealed';
+  } else {
+    jokeIdx = pickRandom(-1);
+    state = 'idle';
+  }
+  render();
+</script>
+</body>
+</html>
